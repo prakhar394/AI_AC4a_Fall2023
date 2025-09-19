@@ -1,149 +1,60 @@
-# AI_AC4a_Fall2025
+# Emotion Analyzer 🚦
 
-# 🎬 YouTube Watch History Analyzer
-
-This project provides an end-to-end pipeline to extract a user's YouTube watch history directly from their browser, fetch video transcripts, run emotion analysis models, and store all processed data securely on AWS S3. It's built to integrate with a frontend Chrome Extension, enabling seamless UI-based retrieval and analysis.
+A full-stack solution for analyzing emotions using a Chrome extension and backend that is deployed on the AWS Cloud. Visualize respect/contempt and all 28 GoEmotions with a modern speedometer UI and detailed modal.
 
 ---
+1. Installation
+To install the extension, please follow these steps:
 
-## 🚀 Features
+Download the Code: Download the extension folder from the feature/paste-transcript branch of the Git repository.
 
-- 🔍 Extract YouTube watch history from Chrome, Edge, and Brave (macOS & Windows)
-- 🧠 Fetch video transcripts using `youtube-transcript-api`
-- 🏷️ Analyze transcripts using GoEmotions or Roberta-GoEmotions models
-- 📊 Generate Excel files summarizing emotional content
-- ☁️ Store and retrieve user data via AWS S3 (`yt-user-history-bucket`)
-- 🔌 Built for integration with a Chrome Extension frontend
-- ⚡ REST API powered by FastAPI/Flask (`main.py`)
+Open Chrome Extensions: Open your Google Chrome browser and navigate to chrome://extensions.
 
----
+Enable Developer Mode: In the top-right corner of the page, make sure the "Developer mode" toggle is switched on.
 
-## 📁 Project Structure
+Load the Extension:
 
-```bash
-.
-├── main.py                  # API entry point: handles routes for store/run/download
-├── history_extractor.py     # Extracts YouTube video links from browser history
-├── transcript_downloader.py # Downloads and parses transcripts
-├── video_details.py         # Extracts video metadata
-├── models.py                # Emotion classification with transformer models
-├── utils.py                 # Common helper functions
-├── config.py                # Environment/configuration variables
-├── requirements.txt         # Project dependencies
-├── yt_links.txt             # Input YouTube URLs (optional)
-└── .env                     # API keys and config (not tracked in version control)
-```
+Click the "Load unpacked" button that appears on the top-left.
 
----
+A file dialog will open. Select the extension folder that you downloaded in Step 1.
 
-## 🔄 End-to-End Flow
+The "Emotion Analyzer" extension will now appear in your list of extensions and in your Chrome toolbar.
 
-1. **User provides a username** via the Chrome extension frontend.
-2. `main.py` triggers the `/store` endpoint:
-   - Extracts watch history from browser (`history_extractor.py`)
-   - For each video:
-     - Downloads transcript (`transcript_downloader.py`)
-     - Extracts metadata (`video_details.py`)
-   - Uploads results to:
-     ```
-     s3://yt-user-history-bucket/{username}/watch_history.csv
-     s3://yt-user-history-bucket/{username}/transcripts/{video_id}.json
-     ```
-3. User can trigger `/run` to perform emotion analysis on stored videos.
-4. User downloads results via `/download`.
+2. How to Use & Provide Feedback
+The current version of the extension works by pasting text directly into its popup window.
 
----
+Copy Text: Go to any website (e.g., a news article, a YouTube transcript) and copy a block of text to your clipboard.
 
-## 🔧 Setup Instructions
+Open the Extension: Click the Emotion Analyzer icon in your Chrome toolbar.
 
-### 1. Clone Repository
+Analyze:
 
-```bash
-git clone https://github.com/your-repo/yt-watch-analyzer.git
-cd yt-watch-analyzer
-```
+Paste the text you copied into the text box.
 
-### 2. Install Dependencies
+Click the "Analyze" button.
 
-```bash
-pip install -r requirements.txt
-```
+View Results: The view will switch to show the speedometer with the main analysis results.
 
-### 3. Environment Setup
+Provide Feedback (Most Important Step!):
 
-Create a `.env` file:
+Below the speedometer, you will see a feedback form.
 
-```env
-YOUTUBE_API_KEY=your_youtube_api_key
-AWS_ACCESS_KEY_ID=your_aws_access_key
-AWS_SECRET_ACCESS_KEY=your_aws_secret
-AWS_REGION=your_region
-MODEL_NAME=bhadresh-savani/distilbert-base-uncased-emotion
-API_ENDPOINT=https://your-api-endpoint.com
-```
+Click 👍 or 👎 to rate the analysis.
 
----
+Use the dropdown menu to select the emotion you felt was most dominant.
 
-## 🧪 API Endpoints
+Add any detailed notes or comments in the text box.
 
-| Endpoint        | Method | Description |
-|----------------|--------|-------------|
-| `/store`       | POST   | Extracts watch history, transcripts, and stores to S3 |
-| `/history`     | GET    | Fetches stored watch history for a username |
-| `/run`         | POST   | Runs selected emotion model on stored transcripts |
-| `/download`    | POST   | Downloads `.xlsx` file with labeled emotions |
+Click "Submit Feedback".
 
----
+View Details: Click the "Learn More" button to see a detailed breakdown of all emotion scores. Click "Back to Results" to return to the main view.
 
-## ☁️ AWS S3 Structure
+Thank you for your help in testing and improving this tool!
 
-```
-yt-user-history-bucket/
-└── <username>/
-    ├── watch_history.csv
-    ├── transcripts/
-    │   ├── <video_id>.json
-    ├── metadata/
-    │   ├── <video_id>.json
-    └── models/
-        └── emotions.csv
-```
+## Emotion Categories
+- **Respect**: Admiration, Approval, Caring
+- **Contempt**: Disapproval, Disgust, Annoyance
+- **Positive**: Amusement, Excitement, Joy, Love, Optimism, Pride, Relief, Gratitude
+- **Neutral**: Confusion, Curiosity, Desire, Realization, Surprise, Neutral
+- **Negative**: Anger, Disappointment, Embarrassment, Fear, Grief, Nervousness, Remorse, Sadness
 
-Use AWS CLI or boto3 to access:
-
-```bash
-aws s3 cp s3://yt-user-history-bucket/prakhar/watch_history.csv .
-```
-
----
-
-## 🧠 Models Supported
-
-- 🤖 [`distilbert-base-uncased-emotion`](https://huggingface.co/bhadresh-savani/distilbert-base-uncased-emotion)
-- 🤗 [`GoEmotions`](https://huggingface.co/monologg/bert-base-cased-goemotions-original)
-
-Can be extended to:
-- Sentiment analysis
-- Toxicity detection
-- Video summarization
-
----
-
-## 🛡️ Privacy & Permissions
-
-This app **never uploads video content**—only URLs, transcripts, and metadata. User watch history is stored per-username and can be deleted or encrypted as needed.
-
----
-
-## 📜 License
-
-MIT License © 2025 Peace Speech Project Team
-
----
-
-## ✨ Acknowledgments
-
-- [Hugging Face Transformers](https://huggingface.co/)
-- [youtube-transcript-api](https://github.com/jdepoix/youtube-transcript-api)
-- [FastAPI](https://fastapi.tiangolo.com/)
-- [AWS S3](https://aws.amazon.com/s3/)
